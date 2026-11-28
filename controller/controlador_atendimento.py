@@ -151,12 +151,9 @@ class ControladorAntedimento:
         self.__consultas.remove(consulta)
         return True
 
-
-
     def listar_consultas(self):
             return list(self.__consultas)
 
-   
     def alterar_dados_consulta(self,id_atendimento,nova_data,novo_horario_inicio,novo_horario_fim,):
         consulta = self.buscar_consulta_por_id(id_atendimento)
         nova_data_conv = self.__converter_data(nova_data)

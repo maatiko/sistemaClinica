@@ -16,17 +16,17 @@ def popular_sistema(controlador_sistema):
             "Clínica Santos", "Florianópolis", "Multiespecialidades", "08:00", "18:00"
         )
         
-        controlador_sistema.controlador_pessoa.adicionar_paciente(
+        controlador_sistema.controlador_paciente.adicionar_paciente(
             "João Silva", "11122233344", "48999991111", date(1990, 5, 20)
         )
-        controlador_sistema.controlador_pessoa.adicionar_paciente(
+        controlador_sistema.controlador_paciente.adicionar_paciente(
             "Paulo Santos", "77777777700", "48999996666", date(1985, 8, 15)
         )
         
-        controlador_sistema.controlador_pessoa.adicionar_profissional(
+        controlador_sistema.controlador_profissional.adicionar_profissional(
             "Dra. Maria Souza", "22233344455", "48999992222", "Cardiologia", "CRM1234"
         )
-        controlador_sistema.controlador_pessoa.adicionar_profissional(
+        controlador_sistema.controlador_profissional.adicionar_profissional(
             "Dr. Carlos Lima", "22933344455", "48999993333", "Ortopedia", "CRM5678"
         )
 
@@ -64,7 +64,7 @@ def popular_sistema(controlador_sistema):
         )
 
 
-        print("⚡ [TESTE] Dados iniciais e pagamentos carregados com sucesso!")
+        print(" [TESTE] Dados iniciais e pagamentos carregados com sucesso!")
 
     except Exception as e:
         print(f" Erro ao popular dados de teste: {e}")

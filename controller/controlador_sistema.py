@@ -2,14 +2,16 @@ from controller.controlador_clinica import ControladorClinica
 from controller.controlador_atendimento import ControladorAntedimento
 from controller.controlador_pagamento import ControladorPagamento
 from controller.controlador_relatorio import ControladorRelatorio
-from controller.controlador_pessoa import ControladorPessoa
+from controller.controlador_profissional import ControladorProfissional
+from controller.controlador_paciente import ControladorPaciente
 from controller.controlador_tipo_atendimento import ControladorTipoAtendimento
 from view.tela_sistema import TelaSistema
 
 
 class ControladorSistema():
     def __init__(self):
-        self.__controlador_pessoa = ControladorPessoa()
+        self.__controlador_paciente = ControladorPaciente(self)
+        self.__controlador_profissional = ControladorProfissional(self)
         self.__controlador_clinica = ControladorClinica()
         self.__controlador_atendimento = ControladorAntedimento(self)
         self.__controlador_pagamento = ControladorPagamento(self)
@@ -28,14 +30,16 @@ class ControladorSistema():
             if opcao == "1":
                 self.__controlador_clinica.abrir_tela()
             elif opcao == "2":
-                self.__controlador_pessoa.abrir_tela()
+                self.__controlador_paciente.abrir_tela()
             elif opcao == "3":
-                self.__controlador_tipo_atendimento.abrir_tela()
+                self.__controlador_profissional.abrir_tela()
             elif opcao == "4":
-                self.__controlador_atendimento.abrir_tela()
+                self.__controlador_tipo_atendimento.abrir_tela()
             elif opcao == "5":
-                self.__controlador_pagamento.abrir_tela()
+                self.__controlador_atendimento.abrir_tela()
             elif opcao == "6":
+                self.__controlador_pagamento.abrir_tela()
+            elif opcao == "7":
                 self.__controlador_relatorio.abrir_tela()
             
             else:
@@ -55,10 +59,19 @@ class ControladorSistema():
         return self.__controlador_clinica.buscar_clinica_nome(nome)
 
     def buscar_paciente_cpf(self, cpf):
-        return self.__controlador_pessoa.buscar_paciente_cpf(cpf)
+        return self.__controlador_paciente.buscar_paciente_cpf(cpf)
 
     def buscar_profissional_registro(self, registro):
-        return self.__controlador_pessoa.buscar_profissional_registro(registro)
+        return self.__controlador_profissional.buscar_profissional_registro(registro)
+
+    def cpf_pessoa_em_uso(self, cpf):
+        return any(
+            pessoa.cpf == cpf
+            for pessoa in (
+                self.__controlador_paciente.mostrar_pacientes()
+                + self.__controlador_profissional.mostrar_profissionais()
+            )
+        )
 
     def buscar_tipo_atendimento(self, nome):
         return self.__controlador_tipo_atendimento.buscar_tipo_atendimento(nome)
@@ -74,8 +87,12 @@ class ControladorSistema():
         return self.__controlador_clinica
 
     @property
-    def controlador_pessoa(self):
-        return self.__controlador_pessoa
+    def controlador_paciente(self):
+        return self.__controlador_paciente
+
+    @property
+    def controlador_profissional(self):
+        return self.__controlador_profissional
 
     @property
     def controlador_consulta(self):
