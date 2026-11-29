@@ -1,14 +1,12 @@
 from datetime import date, datetime
 import math
 
-
 class Pagamento:
     def __init__(
         self,
         consulta,
         valor_pago,
         data_pagamento,
-        *,
         permite_pagamento_apos_atendimento: bool = False,
     ):
         try:

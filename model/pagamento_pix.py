@@ -17,6 +17,7 @@ class PagamentoPix(Pagamento):
         if not cpf_pagador:
             raise ValueError("O CPF do pagador deve ser informado.")
         self.__cpf_pagador = cpf_pagador
+
     @property
     def cpf_pagador(self):
         return self.__cpf_pagador

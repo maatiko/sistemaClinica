@@ -1,6 +1,4 @@
 from .pagamento import Pagamento
-
-
 class PagamentoCartao(Pagamento):
     def __init__(
         self,

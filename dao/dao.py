@@ -2,7 +2,6 @@ from abc import ABC,abstractmethod
 import pickle
 
 class DAO(ABC):
-    
     def __init__(self,datasource=""):
         self.__datasource = datasource
         self.__cache = {}
@@ -30,6 +29,7 @@ class DAO(ABC):
     def remove(self,key):
         try:
             self.__cache.pop(key)
+            self.__dump()
         except KeyError:
             pass
 
