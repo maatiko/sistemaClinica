@@ -13,8 +13,10 @@ class Profissional(Pessoa):
     
     @especialidade.setter
     def especialidade(self, nova_especialidade):
-        if isinstance(nova_especialidade,str) and len(nova_especialidade) > 1:
-            self.__especialidade = nova_especialidade
+        if not isinstance(nova_especialidade,str) and len(nova_especialidade) < 2:
+            raise ValueError("A especialidade precisa existir ou ser maior que 2 caracteres") 
+        self.__especialidade = nova_especialidade
+      
 
     @property
     def registro(self):
@@ -22,9 +24,10 @@ class Profissional(Pessoa):
     
     @registro.setter
     def registro(self, novo_registro):
-        if isinstance(novo_registro,str) and len(novo_registro) > 1:
-            self.__registro = novo_registro
-
+        if not isinstance(novo_registro,str) or len(novo_registro.strip()) < 2:
+            raise ValueError("O registro precisa existir ou ser maior que 2 caracteres")
+        self.__registro = novo_registro.strip()
+    
     def verificar_tipo(self):
         return "Profissional"
 

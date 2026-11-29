@@ -1,46 +1,36 @@
 from model.profissional import Profissional
 from view.tela_profissional import TelaProfissional
-
+from dao.dao_profissional import ProfissionalDAO
 class ControladorProfissional:
     def __init__(self, controlador_sistema):
-        self.__profissionais = []
+        self.__dao_profissionais = ProfissionalDAO()
         self.__sistema = controlador_sistema
         self.__tela_profissional = TelaProfissional(self)
 
     def abrir_tela(self):
         self.__tela_profissional.menu_profissionais()
 
-    def adicionar_profissional(
-        self, nome, cpf, telefone, especialidade, registro
-    ):
+    def adicionar_profissional(self, nome, cpf, telefone, especialidade, registro):
         if self.__cpf_em_uso(cpf):
             raise ValueError("Já existe uma pessoa com esse CPF.")
-
-        profissional = Profissional(
-            nome, cpf, telefone, especialidade, registro
-        )
-        self.__profissionais.append(profissional)
+        if self.__registro_em_uso(registro):
+            raise ValueError("Já existe um profissional com esse registro")
+        profissional = Profissional( nome, cpf, telefone, especialidade, registro )
+        self.__dao_profissionais.add(profissional)
         return True
 
     def remover_profissional(self, cpf):
         if cpf is None or not cpf.strip():
             raise ValueError("CPF do profissional não informado.")
 
-        profissional = next(
-            (p for p in self.__profissionais if p.cpf == cpf),
-            None
-        )
-
+        profissional = self.__dao_profissionais.get(cpf)
         if profissional is None:
-            raise ValueError("Profissional não encontrado.")
-
-        self.__profissionais.remove(profissional)
+            raise ValueError("O profissional não existe.")
+        self.__dao_profissionais.remove(cpf)
         return True
-
-
-
+    
     def mostrar_profissionais(self):
-        return self.__profissionais
+        return list(self.__dao_profissionais.get_all())
 
     def alterar_dados_profissional(
         self,
@@ -53,69 +43,42 @@ class ControladorProfissional:
     ):
         if cpf_atual is None or not cpf_atual.strip():
             raise ValueError("CPF do profissional não informado.")
-
-        profissional = next(
-            (p for p in self.__profissionais if p.cpf == cpf_atual),
-            None
-        )
-
-        if profissional is None:
+        
+        profissional_atual = self.__dao_profissionais.get(cpf_atual)
+        if profissional_atual is None:
             raise ValueError("Profissional não encontrado.")
-
-        if self.__cpf_em_uso(novo_cpf, cpf_atual):
-            raise ValueError("Já existe uma pessoa com esse CPF.")
-
+        
         if nova_especialidade is None or novo_registro is None:
-            raise ValueError(
-                "Especialidade e registro são obrigatórios."
-            )
+            raise ValueError("Especialidade e registro são obrigatórios.")
+      
+        if self.__cpf_em_uso(novo_cpf, profissional_atual):
+            raise ValueError("Já existe uma pessoa com esse CPF.")
+        
+        if self.__registro_em_uso(novo_registro,profissional_atual):
+            raise ValueError("Registro já utilizado")
 
-        profissional.nome = novo_nome
-        profissional.cpf = novo_cpf
-        profissional.telefone = novo_telefone
-        profissional.especialidade = nova_especialidade
-        profissional.registro = novo_registro
-
+        profissional_novo = Profissional(novo_nome,novo_cpf,novo_telefone,nova_especialidade,novo_registro)
+        
+        if novo_cpf == cpf_atual:
+            self.__dao_profissionais.update(cpf_atual,profissional_novo)
+        elif profissional_novo.cpf != cpf_atual:
+            self.__dao_profissionais.remove(cpf_atual)
+            self.__dao_profissionais.add(profissional_novo)
+        
         return True
 
-    def __cpf_em_uso(self, cpf, cpf_atual=None):
-        if cpf == cpf_atual:
-            return False
+    def __cpf_em_uso(self, cpf, pessoa_atual=None):
+        return self.__sistema.cpf_pessoa_em_uso(cpf,pessoa_atual)
 
-        if self.__sistema is not None:
-            return self.__sistema.cpf_pessoa_em_uso(cpf)
-
-        return any(
-            profissional.cpf == cpf
-            for profissional in self.__profissionais
-        )
-
-
-    def verificar_existencia_profissional(self, cpf_profissional):
-        if (
-            cpf_profissional is None
-            or cpf_profissional.strip() == ""
-        ):
-            raise ValueError(
-                "CPF do profissional não informado."
-            )
-
-        existe = any(
-            profissional.cpf == cpf_profissional
-            for profissional in self.__profissionais
-        )
-
-        if not existe:
-            raise ValueError("Profissional não encontrado.")
-
-        return True
-
-    def buscar_profissional_registro(self, registro):
-        if not registro:
+    def buscar_profissional_cpf(self, cpf):
+        profissional = self.__dao_profissionais.get(cpf)
+        if profissional is None:
             return None
+        return profissional
+    
+    def __registro_em_uso(self, registro, profissional_atual=None):
+        return any(profissional.registro == registro
+            and profissional is not profissional_atual
+            for profissional in self.__dao_profissionais.get_all())
 
-        for profissional in self.__profissionais:
-            if profissional.registro == registro:
-                return profissional
-
-        return None
+        

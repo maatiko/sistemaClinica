@@ -1,9 +1,7 @@
-from tkinter import NO
-
-from model import paciente
 from model.paciente import Paciente
 from view.tela_paciente import TelaPaciente
 from dao.dao_paciente import PacienteDAO
+
 class ControladorPaciente:
     def __init__(self, controlador_sistema=None):
         self.__dao_paciente = PacienteDAO()
@@ -19,6 +17,8 @@ class ControladorPaciente:
             raise ValueError("Já existe uma pessoa com esse CPF.")
 
         paciente = Paciente(nome, cpf, telefone, data_nascimento)
+        if paciente.verificar_idade() < 18:
+            raise ValueError("Somente maiores de 18 anos podem se cadastrar no sistema.")
         self.__dao_paciente.add(paciente)
         return True
 
@@ -51,47 +51,20 @@ class ControladorPaciente:
         
         paciente_atual = self.__dao_paciente.get(cpf_atual)
         if paciente_atual is None:
-            raise ValueError
-        
-        #falta a checagem se o cpf está em uso, porém precisaria de aplicar o DAO nos profissionais também
-        #faço esse método quando fizer aplicar o DAO nos profissionais
+            raise ValueError("Não existe esse paciente")
+        if self.__cpf_em_uso(novo_cpf,paciente_atual):
+            raise ValueError("CPF já em uso")
         paciente_novo = Paciente(novo_nome,novo_cpf,novo_telefone,nova_data_nascimento)
+        
         if paciente_novo.cpf == cpf_atual:
             self.__dao_paciente.update(cpf_atual, paciente_novo)
         elif paciente_novo.cpf != cpf_atual:
             self.__dao_paciente.remove(cpf_atual)
             self.__dao_paciente.add(paciente_novo)
-
-
-        if self.__cpf_em_uso(novo_cpf, cpf_atual):
-            raise ValueError("Já existe uma pessoa com esse CPF.")
-
         return True
 
-    #lembrete: como vou ver o cpf em uso? teria que aplicar nos dois controladores e nos dois daos para funcionar
-    #melhor aplicar quando tiver pronto o ProfissionalDAO
-    #def __cpf_em_uso(self, cpf, cpf_atual=None):
-     #   if cpf == cpf_atual:
-      #      return False
-
-       # if self.__sistema is not None:
-        #    return self.__sistema.cpf_pessoa_em_uso(cpf)
-
-   
-    #mesma coisa, só aplico quando aplicar no outro também
-   # def verificar_existencia_paciente(self, cpf_paciente):
-       # if cpf_paciente is None or cpf_paciente.strip() == "":
-       #     raise ValueError("CPF do paciente não informado.")
-
-       # existe = any(
-       #     paciente.cpf == cpf_paciente
-       #     for paciente in self.__dao_paciente
-       # )
-
-       # if not existe:
-        #    raise ValueError("Paciente não encontrado.")
-
-       # return True
+    def __cpf_em_uso(self, cpf, pessoa_atual=None):
+        return self.__sistema.cpf_pessoa_em_uso(cpf,pessoa_atual)
 
     def buscar_paciente_cpf(self, cpf):
         paciente = self.__dao_paciente.get(cpf)

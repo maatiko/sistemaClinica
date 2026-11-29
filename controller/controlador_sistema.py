@@ -61,18 +61,16 @@ class ControladorSistema():
     def buscar_paciente_cpf(self, cpf):
         return self.__controlador_paciente.buscar_paciente_cpf(cpf)
 
-    def buscar_profissional_registro(self, registro):
-        return self.__controlador_profissional.buscar_profissional_registro(registro)
+    def buscar_profissional_cpf(self, cpf):
+        return self.__controlador_profissional.buscar_profissional_cpf(cpf)
 
-    def cpf_pessoa_em_uso(self, cpf):
-        return any(
-            pessoa.cpf == cpf
-            for pessoa in (
-                self.__controlador_paciente.mostrar_pacientes()
-                + self.__controlador_profissional.mostrar_profissionais()
-            )
-        )
-
+    def cpf_pessoa_em_uso(self, cpf,pessoa_atual =None):
+            pessoas = (self.__controlador_paciente.mostrar_pacientes() 
+                       + self.__controlador_profissional.mostrar_profissionais() )
+            
+            return any(pessoa.cpf == cpf and pessoa is not pessoa_atual 
+                       for pessoa in pessoas )
+       
     def buscar_tipo_atendimento(self, nome):
         return self.__controlador_tipo_atendimento.buscar_tipo_atendimento(nome)
 
