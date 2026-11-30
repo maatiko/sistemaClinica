@@ -14,7 +14,8 @@ class DAO(ABC):
         pickle.dump(self.__cache,open(self.__datasource,'wb'))
 
     def __load(self):
-        pickle.load(self.__cache,open(self.__datasource,'rb'))
+        with open(self.__datasource, "rb") as arquivo:
+            self.__cache = pickle.load(arquivo)
 
     def add(self,key,obj):
         self.__cache[key] = obj

@@ -1,12 +1,22 @@
 class Clinica:
 
-    def __init__(self,nome,localizacao,descricao,horario_abertura,horario_fechamento):
+    def __init__(self,codigo, nome,localizacao,descricao,horario_abertura,horario_fechamento):
+        self.__codigo = codigo
         self.__nome = nome
         self.__localizacao = localizacao
         self.__descricao = descricao
         self.__horario_abertura = horario_abertura
         self.__horario_fechamento = horario_fechamento
 
+    @property
+    def codigo(self):
+            return self.__codigo
+        
+    @codigo.setter
+    def codigo(self, novo_cod):
+            if isinstance(novo_cod,int) and (novo_cod) > 0:
+                self.__codigo = novo_cod
+    
     @property
     def nome(self):
         return self.__nome
