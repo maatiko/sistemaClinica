@@ -33,3 +33,5 @@ dao/__pycache__/dao_paciente.cpython-315.pyc
 dao/__pycache__/dao_clinica.cpython-315.pyc
 dao/__pycache__/__init__.cpython-315.pyc
 model/__pycache__/__init__.cpython-315.pyc
+dao/__pycache__/dao_tipo_atendimento.cpython-315.pyc
+.gitignore

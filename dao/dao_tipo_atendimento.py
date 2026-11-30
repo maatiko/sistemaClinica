@@ -7,33 +7,33 @@ class TipoAtendimentoDAO(DAO):
 
     def add(self,tipo:TipoAtendimento):
             if(isinstance(tipo,TipoAtendimento) and tipo is not None):
-                super().add(tipo.cpf,tipo)
+                super().add(tipo.codigo,tipo)
             else:
                 raise TypeError()
 
 
-    def get(self, cpf):
-            if isinstance(cpf,str) and cpf is not None:
-                return super().get(cpf)
+    def get(self, cod):
+            if isinstance(cod,int) and cod is not None:
+                return super().get(cod)
             else:
                 raise ValueError()
             
     def get_all(self):
         return super().get_all()
     
-    def remove(self, cpf):
-            if isinstance(cpf,str) and cpf is not None:
-                paciente = super().get(cpf)
+    def remove(self, cod):
+            if isinstance(cod,int) and cod is not None:
+                paciente = super().get(cod)
                 if paciente is None:
                     raise ValueError()
-                super().remove(cpf)
+                super().remove(cod)
             else:
                 raise ValueError()
 
     
-    def update(self, cpf, paciente):
-        if isinstance(cpf,str) and cpf is not None and isinstance(paciente,Paciente) and paciente is not None:
-            super().update(cpf, paciente)
+    def update(self, codigo, tipo):
+        if isinstance(codigo,int) and codigo is not None and isinstance(tipo,TipoAtendimento) and tipo is not None:
+            super().update(codigo, tipo)
         else:
             raise ValueError()
       
