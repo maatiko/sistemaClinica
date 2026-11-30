@@ -2,6 +2,7 @@ from .clinica import Clinica
 from .profissional import Profissional
 from .paciente import Paciente
 from .tipo_atendimento import TipoAtendimento
+
 class Atendimento:
 
     def __init__(self,clinica: Clinica,paciente: Paciente,profissional: Profissional,tipo: TipoAtendimento,data: str,horario_inicio: str,horario_fim: str,id_atendimento: int):
@@ -85,7 +86,8 @@ class Atendimento:
             self.__procedimentos.remove(procedimento_remover)
         else:
             raise ValueError("O procedimento informado não está associado a esta consulta.")
-    def __str__(self):
+
+def __str__(self):
         return (f"Atendimento #{self.id_atendimento} | "
                 f"dia {self.data} das {self.horario} às {self.horario_fim} | "
                 f"Paciente: {self.paciente.nome} | "

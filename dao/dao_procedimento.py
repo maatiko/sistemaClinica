@@ -3,14 +3,13 @@ from model.procedimento import Procedimento
 
 class ProcedimentoDAO(DAO):
     def __init__(self):
-        super().__init__("data\\tipo_antendimentos.pkl")
+        super().__init__("data\\tipo_procedimentos.pkl")
 
     def add(self,proc:Procedimento):
             if(isinstance(proc,Procedimento) and proc is not None):
                 super().add(proc.cpf,proc)
             else:
                 raise TypeError()
-
 
     def get(self, cpf):
             if isinstance(cpf,str) and cpf is not None:

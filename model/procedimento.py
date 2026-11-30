@@ -1,8 +1,18 @@
 class Procedimento:
-    def __init__(self,descricao,custo,profissional):
+    def __init__(self,codigo, descricao,custo,profissional):
+        self.__codigo = codigo
         self.__descricao = descricao
         self.__custo = custo
         self.__profissional = profissional
+   
+    @property
+    def codigo(self):
+        return self.__codigo
+    
+    @codigo.setter
+    def codigo(self, novo_codigo):
+        if novo_codigo is not None and (novo_codigo) > 0:
+            self.__codigo = novo_codigo
 
     @property
     def descricao(self):
