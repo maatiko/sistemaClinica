@@ -1,8 +1,20 @@
 class TipoAtendimento:
-    def __init__(self, nome:str,descricao:str,valor:float):
+    def __init__(self,codigo:int, nome:str,descricao:str,valor:float):
+        self.__codigo = codigo
         self.__nome = nome
         self.__descricao = descricao
         self.__valor = valor
+    
+    @property
+    def codigo(self):
+            return self.__codigo
+    
+    @codigo.setter
+    def codigo(self, novo_codigo):
+        if isinstance(novo_codigo, int) and novo_codigo > 0:
+            self.__codigo = novo_codigo
+        else:
+            raise ValueError("Isso não funciona como código de Tipo Atendimento.")
 
     @property
     def nome(self):
