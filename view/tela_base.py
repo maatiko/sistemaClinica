@@ -121,3 +121,4 @@ class TelaBase:
             return float(str(texto).strip().replace(',', '.'))
         except ValueError:
             raise ValueError(f'O {campo} deve ser um número válido.')
+        
