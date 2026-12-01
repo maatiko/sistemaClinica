@@ -1,27 +1,35 @@
-from datetime import datetime
-class TelaSistema:
-    def __init__(self,ControladorSistema):
+import FreeSimpleGUI as sg
+from view.tela_base import TelaBase
+
+
+class TelaSistema(TelaBase):
+
+    def __init__(self, ControladorSistema):
+        super().__init__()
         self.__sistema = ControladorSistema
 
+    def init_components(self):
+        botoes = [
+            ('Menu das Clínicas', '1'),
+            ('Menu de Pacientes', '2'),
+            ('Menu de Profissionais', '3'),
+            ('Menu de Tipos de Atendimento', '4'),
+            ('Menu de Consultas', '5'),
+            ('Menu de Pagamento', '6'),
+            ('Menu de Relatórios', '7'),
+        ]
+        layout = [[sg.Text('Sistema de Gestão de Clínicas', font=('Helvetica', 20))]]
+        layout += [[sg.Button(texto, key=chave, size=(32, 2))] for texto, chave in botoes]
+        layout.append([sg.Button('Sair', key='0', size=(32, 1))])
+        self._criar_window('Gestão de Clínicas', layout, element_justification='center')
+
     def iniciar(self):
-        while True:
-            print("\n"+"*" * 40)
-            print("SISTEMA DE GESTÃO CLÍNICAS")
-            print("-"*40)
-            print("Gostaria de acessar:")
-            print("1. Menu das Clínicas")
-            print("2. Menu de Pacientes")
-            print("3. Menu de Profissionais")
-            print("4. Menu de Tipos de Atendimento")
-            print("5. Menu de Consultas")
-            print("6. Menu de Pagamento")
-            print("7. Menu de Relatórios")
-            print("0. Sair")
-            print("="*40)
-
-            opcao = input("Selecione uma opção:").strip()
-
-            if opcao == "0":
-                print("Encerrando o Sistema.")
-                break
-            self.__sistema.abrir_menu(opcao)
+        self.init_components()
+        try:
+            while True:
+                botao, _ = self.open(ao_fechar='0')
+                if botao == '0':
+                    break
+                self.__sistema.abrir_menu(botao)
+        finally:
+            self.close()

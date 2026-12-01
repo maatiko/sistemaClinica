@@ -1,64 +1,54 @@
-class TelaClinica:
-    def __init__(self,controlador_clin):
+from view.tela_base import TelaBase
+
+CAMPOS = [
+    ('Nome', 'nome'),
+    ('Cidade', 'cidade'),
+    ('Descrição', 'descricao'),
+    ('Abertura (HH:MM)', 'abertura'),
+    ('Fechamento (HH:MM)', 'fechamento'),
+]
+
+
+class TelaClinica(TelaBase):
+
+    def __init__(self, controlador_clin):
+        super().__init__()
         self.__controlador = controlador_clin
 
     def menu_clinica(self):
-        while True:
-                    print("\n--- Menu de Clínica ---")
-                    print("Escolha uma opção:")
-                    print("1. Cadastrar Clínica")
-                    print("2. Excluir Clínica")
-                    print("3. Alterar Clínica")
-                    print("4. Listar Clinícas")
-                    print("0. Retornar ao menu")
-                    opcao = input("Insira sua opção: ")
-        
-                    if opcao =="1":
-                        try:
-                            nome = input("Nome da clínica: ").strip()
-                            cidade = input("Cidade: ").strip()
-                            descricao = input("Descrição: ").strip()
-                            abertura = input("Horário de Abertura (HH:MM): ").strip()
-                            fechamento = input("Horário de Fechamento (HH:MM): ").strip()
-            
-                            self.__controlador.adicionar_clinica(nome, cidade, descricao, abertura, fechamento)
-                            print(f"Clínica adicionada com sucesso!")
-                        except ValueError as e:
-                            print(f"ERRO : {e}")
-                    elif opcao == "2":
-                        try:
-                            nome = input("Nome da Clínica para ser excluída: ")
-                            self.__controlador.excluir_clinica(nome)
-                            print(f"Clínica Excluída com sucesso")
-                        except ValueError as e:
-                            print(f"ERRO : {e}")
-                    elif opcao == "3":
-                        nome_atual = input("Nome da Clínica para ser alterada: ").strip()
-                        try:
-                            print("Cliníca Encontrada! Digite os novos dados:")
-                            novo_nome = input("Digite o novo nome: ").strip()
-                            nova_localizacao = input("Digite a nova localização/cidade: ").strip()
-                            nova_descricao = input("Digite a nova descrição: ").strip()
-                            novo_horario_abertura = input("Digite o novo horário de abertura: ").strip()
-                            novo_horario_fechamento = input("Digite o novo horário de fechamento: ").strip()
-                            self.__controlador.alterar_dados_clinica(nome_atual,novo_nome,nova_localizacao,nova_descricao,novo_horario_abertura,novo_horario_fechamento)
-                            print("Dados de Clínica Alterados com Sucesso!")
-                        except ValueError as e:
-                            print(f"ERRO : {e}")
+        self._executar_menu(
+            'Clínicas',
+            ['Nome', 'Cidade', 'Descrição', 'Abertura', 'Fechamento'],
+            [22, 16, 30, 10, 10],
+            self.__linhas,
+            [('Incluir', self.__incluir),
+             ('Alterar', self.__alterar),
+             ('Excluir', self.__excluir)],
+        )
 
-                    elif opcao == "4":
-                        try:
-                            clinicas = self.__controlador.listar_clinicas()
-                            if not clinicas:
-                                print("Não há clinicas cadastradas")
-                            else:
-                                for indice,clinica in enumerate(clinicas):
-                                    print(f"{indice + 1} {clinica}")
-                        except ValueError as e:
-                            print(f"ERRO : {e}")        
-                    elif opcao =="0":
-                        print("Retornando ao menu principal...")
-                        break
-        
-                    else:
-                        print("Escolha Inválida! Tente Novamente!")
+    def __linhas(self):
+        return [[c.nome, c.localizacao, c.descricao, c.horario_abertura, c.horario_fechamento]
+                for c in self.__controlador.listar_clinicas()]
+
+    def __incluir(self, indice):
+        self._formulario(
+            'Nova clínica', CAMPOS, None,
+            lambda d: self.__controlador.adicionar_clinica(
+                d['nome'], d['cidade'], d['descricao'], d['abertura'], d['fechamento']))
+
+    def __alterar(self, indice):
+        clinica = self._selecionado(indice, self.__controlador.listar_clinicas())
+        nome_atual = clinica.nome
+        iniciais = {'nome': clinica.nome, 'cidade': clinica.localizacao,
+                    'descricao': clinica.descricao, 'abertura': clinica.horario_abertura,
+                    'fechamento': clinica.horario_fechamento}
+        self._formulario(
+            'Alterar clínica', CAMPOS, iniciais,
+            lambda d: self.__controlador.alterar_dados_clinica(
+                nome_atual, d['nome'], d['cidade'], d['descricao'],
+                d['abertura'], d['fechamento']))
+
+    def __excluir(self, indice):
+        clinica = self._selecionado(indice, self.__controlador.listar_clinicas())
+        if self.confirmar('Excluir clínica', f"Excluir a clínica '{clinica.nome}'?"):
+            self.__controlador.excluir_clinica(clinica.nome)
