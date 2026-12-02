@@ -35,3 +35,8 @@ dao/__pycache__/__init__.cpython-315.pyc
 model/__pycache__/__init__.cpython-315.pyc
 dao/__pycache__/dao_tipo_atendimento.cpython-315.pyc
 .gitignore
+view/__pycache__/tela_base.cpython-315.pyc
+dao/__pycache__/dao_pagamento.cpython-315.pyc
+dao/__pycache__/dao_atendimento.cpython-315.pyc
+view/__pycache__/tela_base.cpython-315.pyc
+view/__pycache__/tela_base.cpython-315.pyc

@@ -11,28 +11,28 @@ class ProcedimentoDAO(DAO):
             else:
                 raise TypeError()
 
-    def get(self, cpf):
-            if isinstance(cpf,str) and cpf is not None:
-                return super().get(cpf)
+    def get(self, codigo):
+            if isinstance(codigo,int) and codigo is not None:
+                return super().get(codigo)
             else:
                 raise ValueError()
             
     def get_all(self):
         return super().get_all()
     
-    def remove(self, cpf):
-            if isinstance(cpf,str) and cpf is not None:
-                paciente = super().get(cpf)
+    def remove(self, codigo):
+            if isinstance(codigo,int) and codigo is not None:
+                paciente = super().get(codigo)
                 if paciente is None:
                     raise ValueError()
-                super().remove(cpf)
+                super().remove(codigo)
             else:
                 raise ValueError()
 
     
-    def update(self, cpf, paciente):
-        if isinstance(cpf,str) and cpf is not None and isinstance(paciente,Paciente) and paciente is not None:
-            super().update(cpf, paciente)
+    def update(self, codigo, proc):
+        if isinstance(codigo,int) and codigo is not None and isinstance(proc,Procedimento) and proc is not None:
+            super().update(codigo, proc)
         else:
             raise ValueError()
       

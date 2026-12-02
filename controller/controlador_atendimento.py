@@ -2,11 +2,10 @@ from datetime import date, datetime
 from model.atendimento import Atendimento
 from model.procedimento import Procedimento
 from view.tela_atendimento import TelaAtendimento
-
+from dao.dao_atendimento import AtendimentoDAO
 class ControladorAntedimento:
     def __init__(self,controlador_sistema):
-        self.__consultas = []
-        self.__proximo_id_atendimento = 1
+        self.__dao_atendimentos = AtendimentoDAO()
         self.__tela= TelaAtendimento(self)
         self.__sistema = controlador_sistema
 
@@ -17,7 +16,7 @@ class ControladorAntedimento:
         self,
         nome_clinica,
         cpf_paciente,
-        registro_profissional,
+        cpf_profissional,
         tipo,
         data_str,
         horario_inicio_str,
@@ -26,7 +25,7 @@ class ControladorAntedimento:
         if (
             not nome_clinica
             or not cpf_paciente
-            or not registro_profissional
+            or not cpf_profissional
             or not tipo
             or not data_str
             or not horario_inicio_str
@@ -41,9 +40,9 @@ class ControladorAntedimento:
         if not paciente:
             raise ValueError(f"Paciente com CPF '{cpf_paciente}' não encontrado.")
 
-        profissional = self.__sistema.buscar_profissional_registro(registro_profissional)
+        profissional = self.__sistema.buscar_profissional_cpf(cpf_profissional)
         if not profissional:
-            raise ValueError(f"Profissional (Registro: '{registro_profissional}') não encontrado.")
+            raise ValueError(f"Profissional (Registro: '{cpf_profissional}') não encontrado.")
 
         tipo_atendimento = self.__sistema.buscar_tipo_atendimento(tipo)
         data_conv = self.__converter_data(data_str)
@@ -54,6 +53,7 @@ class ControladorAntedimento:
         self.__verificar_expediente(clinica, horario_inicio, horario_fim)
 
         nova_consulta = Atendimento(
+            
             clinica,
             paciente,
             profissional,
@@ -65,7 +65,7 @@ class ControladorAntedimento:
         )
         self.__verificar_colisao(nova_consulta)
 
-        self.__consultas.append(nova_consulta)
+        self.__dao_atendimentos.append(nova_consulta)
         self.__proximo_id_atendimento += 1
         return nova_consulta.id_atendimento
     
@@ -125,11 +125,10 @@ class ControladorAntedimento:
         return True
 
     def listar_procedimentos_da_consulta(self, id_atendimento):
-        consulta = self.buscar_consulta_por_id(id_atendimento)
-        return consulta.procedimentos
+        pass
     
     def __verificar_colisao(self, nova_consulta, consulta_ignorada=None):
-        for consulta in self.__consultas:
+        for consulta in self.__dao_atendimentos:
             if consulta is consulta_ignorada or consulta.data != nova_consulta.data:
                 continue
 
@@ -148,11 +147,11 @@ class ControladorAntedimento:
     
     def excluir_consulta(self, id_atendimento):
         consulta = self.buscar_consulta_por_id(id_atendimento)
-        self.__consultas.remove(consulta)
+        self.__dao_atendimentos.remove(consulta)
         return True
 
     def listar_consultas(self):
-            return list(self.__consultas)
+            return list(self.__dao_atendimentos)
 
     def alterar_dados_consulta(self,id_atendimento,nova_data,novo_horario_inicio,novo_horario_fim,):
         consulta = self.buscar_consulta_por_id(id_atendimento)
@@ -194,7 +193,7 @@ class ControladorAntedimento:
         if id_validado <= 0 or str(id_atendimento).strip() != str(id_validado):
             raise ValueError("O ID do atendimento deve ser um número inteiro positivo.")
 
-        for consulta in self.__consultas:
+        for consulta in self.__dao_atendimentos:
             if consulta.id_atendimento == id_validado:
                 return consulta
                 
@@ -246,3 +245,10 @@ class ControladorAntedimento:
                 f"Horário fora do expediente! A {clinica.nome} funciona de "
                 f"{abertura.strftime('%H:%M')} às {fechamento.strftime('%H:%M')}."
             )
+    
+    def __pegar_maior_cod(self):
+        cod = 0
+        for atendimento in self.__dao_atendimentos.get_all():
+            if atendimento.codigo > cod:
+                cod = atendimento.codigo
+        return cod + 1
