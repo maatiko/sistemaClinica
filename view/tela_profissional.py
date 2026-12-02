@@ -1,92 +1,53 @@
-class TelaProfissional:
+from view.tela_base import TelaBase
+
+CAMPOS = [
+    ('Nome', 'nome'),
+    ('CPF (somente números)', 'cpf'),
+    ('Telefone (DDD + número)', 'telefone'),
+    ('Especialidade', 'especialidade'),
+    ('Registro profissional', 'registro'),
+]
+
+
+class TelaProfissional(TelaBase):
+
     def __init__(self, controlador_profissional):
+        super().__init__()
         self.__controlador = controlador_profissional
 
     def menu_profissionais(self):
-        while True:
-            print("\n--- MENU DE PROFISSIONAIS ---")
-            print("1. Cadastrar Profissional")
-            print("2. Remover Profissional")
-            print("3. Alterar Dados do Profissional")
-            print("4. Listar Profissionais")
-            print("0. Voltar")
+        self._executar_menu(
+            'Profissionais',
+            ['Nome', 'CPF', 'Telefone', 'Especialidade', 'Registro'],
+            [26, 14, 14, 18, 12],
+            self.__linhas,
+            [('Cadastrar', self.__cadastrar),
+             ('Alterar', self.__alterar),
+             ('Remover', self.__remover)],
+        )
 
-            opcao = input("Escolha uma opção: ").strip()
+    def __linhas(self):
+        return [[p.nome, p.cpf, p.telefone, p.especialidade, p.registro]
+                for p in self.__controlador.mostrar_profissionais()]
 
-            if opcao == "1":
-                self.cadastrar_profissional()
-            elif opcao == "2":
-                self.remover_profissional()
-            elif opcao == "3":
-                self.alterar_profissional()
-            elif opcao == "4":
-                self.listar_profissionais()
-            elif opcao == "0":
-                break
-            else:
-                print("Opção inválida! Tente novamente.")
+    def __cadastrar(self, indice):
+        self._formulario(
+            'Cadastro de profissional', CAMPOS, None,
+            lambda d: self.__controlador.adicionar_profissional(
+                d['nome'], d['cpf'], d['telefone'], d['especialidade'], d['registro']))
 
+    def __alterar(self, indice):
+        prof = self._selecionado(indice, self.__controlador.mostrar_profissionais())
+        cpf_atual = prof.cpf
+        iniciais = {'nome': prof.nome, 'cpf': prof.cpf, 'telefone': prof.telefone,
+                    'especialidade': prof.especialidade, 'registro': prof.registro}
+        self._formulario(
+            'Alteração de profissional', CAMPOS, iniciais,
+            lambda d: self.__controlador.alterar_dados_profissional(
+                cpf_atual, d['nome'], d['cpf'], d['telefone'],
+                nova_especialidade=d['especialidade'], novo_registro=d['registro']))
 
-    def cadastrar_profissional(self):
-        print("\n--- CADASTRO DE PROFISSIONAL ---")
-
-        nome = input("Nome: ").strip()
-        cpf = input("CPF (somente números): ").strip()
-        telefone = input("Telefone (DDD + número): ").strip()
-        especialidade = input("Especialidade: ").strip()
-        registro = input("Registro profissional: ").strip()
-
-        try:
-            self.__controlador.adicionar_profissional(
-                nome, cpf, telefone, especialidade, registro
-            )
-            print("Profissional cadastrado com sucesso!")
-        except ValueError as e:
-            print(f"Erro ao cadastrar profissional: {e}")
-
-    def remover_profissional(self):
-        print("\n--- REMOÇÃO DE PROFISSIONAL ---")
-        cpf = input("CPF do profissional: ").strip()
-
-        try:
-            self.__controlador.remover_profissional(cpf)
-            print("Profissional removido com sucesso!")
-        except ValueError as e:
-            print(f"Erro ao remover profissional: {e}")
-
-    def alterar_profissional(self):
-        print("\n--- ALTERAÇÃO DE PROFISSIONAL ---")
-
-        cpf_atual = input("CPF atual do profissional: ").strip()
-        novo_nome = input("Novo nome: ").strip()
-        novo_cpf = input("Novo CPF (somente números): ").strip()
-        novo_telefone = input(
-            "Novo telefone (DDD + número): "
-        ).strip()
-        nova_especialidade = input("Nova especialidade: ").strip()
-        novo_registro = input("Novo registro profissional: ").strip()
-
-        try:
-            self.__controlador.alterar_dados_profissional(
-                cpf_atual,
-                novo_nome,
-                novo_cpf,
-                novo_telefone,
-                nova_especialidade=nova_especialidade,
-                novo_registro=novo_registro
-            )
-            print("Dados do profissional alterados com sucesso!")
-        except ValueError as e:
-            print(f"Erro ao alterar profissional: {e}")
-
-    def listar_profissionais(self):
-        profissionais = self.__controlador.mostrar_profissionais()
-
-        print("\n--- LISTA DE PROFISSIONAIS ---")
-
-        if not profissionais:
-            print("Nenhum profissional cadastrado.")
-            return
-
-        for profissional in profissionais:
-            print(profissional)
+    def __remover(self, indice):
+        prof = self._selecionado(indice, self.__controlador.mostrar_profissionais())
+        if self.confirmar('Remover profissional', f"Remover o profissional '{prof.nome}'?"):
+            self.__controlador.remover_profissional(prof.cpf)

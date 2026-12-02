@@ -1,152 +1,153 @@
-class TelaPagamento:
+import FreeSimpleGUI as sg
+from view.tela_base import TelaBase
+
+FORMAS = {
+    '-R_DINHEIRO-': '-COL_DINHEIRO-',
+    '-R_CARTAO-': '-COL_CARTAO-',
+    '-R_PIX-': '-COL_PIX-',
+}
+
+
+class TelaPagamento(TelaBase):
+
     def __init__(self, controlador_pagamento):
+        super().__init__()
         self.__controlador = controlador_pagamento
+        self.__filtro_cpf = None
 
     def menu_pagamento(self):
-        while True:
-            print("\n" + "="*42)
-            print("        MÓDULO DE PAGAMENTOS")
-            print("="*42)
-            print("1 - Registrar Pagamento de Consulta")
-            print("2 - Listar Todos os Pagamentos")
-            print("3 - Buscar Pagamentos por Paciente (CPF)")
-            print("4 - Consultar saldo de um atendimento")
-            print("0 - Retornar ao Menu Principal")
-
-            opcao = input("Escolha uma opção: ").strip()
-
-            if opcao == "1":
-                self.registrar_pagamento()
-            elif opcao == "2":
-                self.listar_pagamentos()
-            elif opcao == "3":
-                self.buscar_por_cpf()
-            elif opcao == "4":
-                self.consultar_saldo()
-            elif opcao == "0":
-                break
-            else:
-                print("⚠️ Opção inválida. Tente novamente.")
-
-    def registrar_pagamento(self):
-        print("\n--- REGISTRO DE PAGAMENTO ---")
-        id_atendimento = input("ID do atendimento: ").strip()
-
-        try:
-            resumo = self.__controlador.obter_resumo_financeiro_consulta(id_atendimento)
-
-            print("\n" + "-"*40)
-            print(" DETALHES DO ATENDIMENTO")
-            print(f"• ID: {resumo['id_atendimento']}")
-            print(f"• Paciente: {resumo['paciente_nome']} (CPF: {resumo['paciente_cpf']})")
-            print(
-                f"• Data/Horário: {resumo['consulta'].data} "
-                f"das {resumo['consulta'].horario} às {resumo['consulta'].horario_fim}"
-            )
-            print(f"• Valor Total da Consulta: R$ {resumo['valor_total']:.2f}")
-            print(f"• Total Já Pago:            R$ {resumo['total_pago']:.2f}")
-            print(f"• VALOR RESTANTE:           R$ {resumo['valor_restante']:.2f}")
-            print("-" * 40)
-
-            if resumo["quitado"]:
-                print(" Esta consulta já está totalmente quitada!")
-                return
-
-            opcao_pagar = input("\nDeseja efetuar um pagamento agora? (s/n): ").strip().lower()
-            if opcao_pagar != 's':
-                return
-
-            data_pagamento_input = input("Data do Pagamento (DD/MM/AAAA) [deixe em branco para HOJE]: ").strip()
-            data_pag = data_pagamento_input if data_pagamento_input else None
-
-            valor_a_pagar = float(input(f"Valor a pagar (máx R$ {resumo['valor_restante']:.2f}): ").replace(",", "."))
-
-            print("\nForma de Pagamento:")
-            print("1 - Dinheiro")
-            print("2 - Cartão de Crédito")
-            print("3 - PIX")
-            tipo = input("Selecione o tipo: ").strip()
-
-            dados_extra = {}
-            if tipo == "1":
-                quantia = float(input("Quantia entregue pelo cliente (R$): ").replace(",", "."))
-                dados_extra["quantia_recebida"] = quantia
-            elif tipo == "2":
-                dados_extra["numero_cartao"] = input("Número do Cartão: ").strip()
-                dados_extra["bandeira"] = input("Bandeira (Visa, Mastercard, etc.): ").strip()
-                dados_extra["parcelas"] = int(input("Número de parcelas: ").strip() or "1")
-            elif tipo == "3":
-                dados_extra["cpf_pagador"] = input("CPF do Pagador: ").strip()
-
-            pagamento = self.__controlador.processar_pagamento(
-                id_atendimento,
-                valor_a_pagar,
-                tipo,
-                dados_extra,
-                data_pagamento=data_pag,
-            )
-            
-            novo_resumo = self.__controlador.obter_resumo_financeiro_consulta(id_atendimento)
-
-            print("\n Pagamento registrado com sucesso!")
-            print(f"• Valor Pago: R$ {pagamento.valor_pago:.2f} | Forma: {pagamento.descricao_detalhada()}")
-            print(f"• Data do Registro: {pagamento.data_pagamento.strftime('%d/%m/%Y %H:%M:%S')}")
-            print(f"• Novo Valor Restante: R$ {novo_resumo['valor_restante']:.2f}")
-
-        except ValueError as e:
-            print(f" Erro ao registrar pagamento: {e}")
-
-    def listar_pagamentos(self):
-        print("\n--- LISTA DE PAGAMENTOS REGISTRADOS ---")
-        pagamentos = self.__controlador.listar_pagamentos()
-
-        if not pagamentos:
-            print("Nenhum pagamento registrado até o momento.")
-            return
-
-        for idx, pag in enumerate(pagamentos, start=1):
-            nome_paciente = pag.consulta.paciente.nome if hasattr(pag.consulta, 'paciente') and hasattr(pag.consulta.paciente, 'nome') else pag.consulta.paciente
-            data_p = pag.data_pagamento.strftime("%d/%m/%Y %H:%M") if hasattr(pag.data_pagamento, 'strftime') else str(pag.data_pagamento)
-            print(
-                f"{idx}. Atendimento #{pag.consulta.id_atendimento} | "
-                f"Paciente: {nome_paciente} | Valor: R$ {pag.valor_pago:.2f} | Data: {data_p}"
-            )
-            print(f"   Forma: {pag.descricao_detalhada()}")
-            print("-" * 45)
-
-    def buscar_por_cpf(self):
-        cpf = input("Informe o CPF do paciente: ").strip()
-        pagamentos = self.__controlador.buscar_por_cpf(cpf)
-
-        print(f"\n--- PAGAMENTOS DO PACIENTE (CPF: {cpf}) ---")
-        if not pagamentos:
-            print("Nenhum pagamento encontrado para este paciente.")
-            return
-
-        for pag in pagamentos:
-            data_p = pag.data_pagamento.strftime("%d/%m/%Y %H:%M") if hasattr(pag.data_pagamento, 'strftime') else str(pag.data_pagamento)
-            print(
-                f"• Atendimento #{pag.consulta.id_atendimento} | "
-                f"Valor: R$ {pag.valor_pago:.2f} em {data_p} "
-                f"({pag.descricao_detalhada()})"
-            )
-
-    def consultar_saldo(self):
-        id_atendimento = input("ID do atendimento: ").strip()
-        try:
-            resumo = self.__controlador.obter_resumo_financeiro_consulta(
-                id_atendimento
-            )
-        except ValueError as erro:
-            print(f" Erro ao consultar saldo: {erro}")
-            return
-
-        print("\n--- RESUMO FINANCEIRO DO ATENDIMENTO ---")
-        print(f"Atendimento: #{resumo['id_atendimento']}")
-        print(
-            f"Paciente: {resumo['paciente_nome']} "
-            f"(CPF: {resumo['paciente_cpf']})"
+        self.__filtro_cpf = None
+        self._executar_menu(
+            'Pagamentos',
+            ['Atendimento', 'Paciente', 'Valor', 'Data', 'Forma'],
+            [12, 24, 12, 16, 40],
+            self.__linhas,
+            [('Registrar pagamento', self.__registrar),
+             ('Consultar saldo', self.__consultar_saldo),
+             ('Buscar por CPF', self.__buscar_por_cpf),
+             ('Mostrar todos', self.__mostrar_todos)],
         )
-        print(f"Valor total: R$ {resumo['valor_total']:.2f}")
-        print(f"Total pago: R$ {resumo['total_pago']:.2f}")
-        print(f"Valor restante: R$ {resumo['valor_restante']:.2f}")
+
+    def __pagamentos(self):
+        if self.__filtro_cpf:
+            return self.__controlador.buscar_por_cpf(self.__filtro_cpf)
+        return self.__controlador.listar_pagamentos()
+
+    def __linhas(self):
+        linhas = []
+        for pag in self.__pagamentos():
+            data = (pag.data_pagamento.strftime('%d/%m/%Y %H:%M')
+                    if hasattr(pag.data_pagamento, 'strftime') else str(pag.data_pagamento))
+            linhas.append([f"#{pag.consulta.id_atendimento}", pag.consulta.paciente.nome,
+                           f"R$ {pag.valor_pago:.2f}", data, pag.descricao_detalhada()])
+        return linhas
+
+    def __buscar_por_cpf(self, indice):
+        cpf = self.pedir_texto('Buscar por CPF', 'CPF do paciente:')
+        if cpf is not None:
+            self.__filtro_cpf = cpf.strip() or None
+
+    def __mostrar_todos(self, indice):
+        self.__filtro_cpf = None
+
+    @staticmethod
+    def __texto_resumo(resumo):
+        situacao = 'QUITADO' if resumo['quitado'] else 'em aberto'
+        return (f"Atendimento #{resumo['id_atendimento']}\n"
+                f"Paciente: {resumo['paciente_nome']} (CPF: {resumo['paciente_cpf']})\n"
+                f"Valor total: R$ {resumo['valor_total']:.2f}\n"
+                f"Total pago: R$ {resumo['total_pago']:.2f}\n"
+                f"Valor restante: R$ {resumo['valor_restante']:.2f} ({situacao})")
+
+    def __consultar_saldo(self, indice):
+        id_atendimento = self.pedir_texto('Consultar saldo', 'ID do atendimento:')
+        if id_atendimento is None:
+            return
+        resumo = self.__controlador.obter_resumo_financeiro_consulta(id_atendimento.strip())
+        self.show_message('Saldo do atendimento', self.__texto_resumo(resumo))
+
+    def __registrar(self, indice):
+        id_atendimento = self.pedir_texto('Registrar pagamento', 'ID do atendimento:')
+        if id_atendimento is None:
+            return
+        id_atendimento = id_atendimento.strip()
+        resumo = self.__controlador.obter_resumo_financeiro_consulta(id_atendimento)
+        if resumo['quitado']:
+            self.show_message('Pagamento', 'Esta consulta já está totalmente quitada!')
+            return
+        self.__formulario_pagamento(id_atendimento, resumo)
+
+    def __formulario_pagamento(self, id_atendimento, resumo):
+        rotulo = (22, 1)
+        dinheiro = [[sg.Text('Quantia entregue (R$)', size=rotulo),
+                     sg.InputText(key='-QUANTIA-', size=(20, 1))]]
+        cartao = [
+            [sg.Text('Número do cartão', size=rotulo), sg.InputText(key='-NUMCARTAO-', size=(26, 1))],
+            [sg.Text('Bandeira', size=rotulo), sg.InputText(key='-BANDEIRA-', size=(26, 1))],
+            [sg.Text('Parcelas', size=rotulo), sg.InputText('1', key='-PARCELAS-', size=(6, 1))],
+        ]
+        pix = [[sg.Text('CPF do pagador', size=rotulo),
+                sg.InputText(key='-CPF_PAGADOR-', size=(20, 1))]]
+        layout = [
+            [sg.Text('Registrar pagamento', font=('Helvetica', 16))],
+            [sg.Text(self.__texto_resumo(resumo), size=(70, 5))],
+            [sg.Text('Valor a pagar (R$)', size=rotulo), sg.InputText(key='-VALOR-', size=(20, 1))],
+            [sg.Text('Data (DD/MM/AAAA)', size=rotulo), sg.InputText(key='-DATA-', size=(20, 1)),
+             sg.Text('(vazio = hoje)')],
+            [sg.Text('Forma de pagamento', size=rotulo),
+             sg.Radio('Dinheiro', 'FORMA', default=True, key='-R_DINHEIRO-', enable_events=True),
+             sg.Radio('Cartão de Crédito', 'FORMA', key='-R_CARTAO-', enable_events=True),
+             sg.Radio('PIX', 'FORMA', key='-R_PIX-', enable_events=True)],
+            [sg.pin(sg.Column(dinheiro, key='-COL_DINHEIRO-', visible=True))],
+            [sg.pin(sg.Column(cartao, key='-COL_CARTAO-', visible=False))],
+            [sg.pin(sg.Column(pix, key='-COL_PIX-', visible=False))],
+            [sg.Button('Registrar', key='-SALVAR-'), sg.Button('Cancelar', key='-CANCELAR-')],
+        ]
+        janela = sg.Window('Registrar pagamento', layout, modal=True, finalize=True)
+        try:
+            while True:
+                botao, v = janela.read()
+                if botao in (sg.WINDOW_CLOSED, '-CANCELAR-'):
+                    return
+                if botao in FORMAS:
+                    for radio, coluna in FORMAS.items():
+                        janela[coluna].update(visible=bool(v.get(radio)))
+                    continue
+                if botao == '-SALVAR-':
+                    try:
+                        pagamento = self.__enviar(id_atendimento, v)
+                    except Exception as erro:
+                        self.show_message('Atenção', str(erro) or 'Dados inválidos.')
+                        continue
+                    novo = self.__controlador.obter_resumo_financeiro_consulta(id_atendimento)
+                    self.show_message(
+                        'Pagamento registrado',
+                        f"Valor pago: R$ {pagamento.valor_pago:.2f} | "
+                        f"Forma: {pagamento.descricao_detalhada()}\n"
+                        f"Novo valor restante: R$ {novo['valor_restante']:.2f}")
+                    return
+        finally:
+            janela.close()
+
+    def __enviar(self, id_atendimento, v):
+        valor = self._converter_valor(v['-VALOR-'], 'valor do pagamento')
+        data = str(v['-DATA-']).strip() or None
+        if v['-R_DINHEIRO-']:
+            tipo = '1'
+            quantia = str(v['-QUANTIA-']).strip()
+            dados = {'quantia_recebida':
+                     self._converter_valor(quantia, 'valor entregue') if quantia else valor}
+        elif v['-R_CARTAO-']:
+            tipo = '2'
+            try:
+                parcelas = int(str(v['-PARCELAS-']).strip() or '1')
+            except ValueError:
+                raise ValueError('O número de parcelas deve ser um inteiro.')
+            dados = {'numero_cartao': str(v['-NUMCARTAO-']).strip(),
+                     'bandeira': str(v['-BANDEIRA-']).strip(),
+                     'parcelas': parcelas}
+        else:
+            tipo = '3'
+            dados = {'cpf_pagador': str(v['-CPF_PAGADOR-']).strip()}
+        return self.__controlador.processar_pagamento(
+            id_atendimento, valor, tipo, dados, data_pagamento=data)
