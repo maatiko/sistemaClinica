@@ -3,7 +3,7 @@ from model.atendimento import Atendimento
 from model.procedimento import Procedimento
 from view.tela_atendimento import TelaAtendimento
 from dao.dao_atendimento import AtendimentoDAO
-class ControladorAntedimento:
+class ControladorAtendimento:
     def __init__(self,controlador_sistema):
         self.__dao_atendimentos = AtendimentoDAO()
         self.__tela= TelaAtendimento(self)

@@ -1,5 +1,5 @@
 from controller.controlador_clinica import ControladorClinica
-from controller.controlador_atendimento import ControladorAntedimento
+from controller.controlador_atendimento import ControladorAtendimento
 from controller.controlador_pagamento import ControladorPagamento
 from controller.controlador_relatorio import ControladorRelatorio
 from controller.controlador_profissional import ControladorProfissional
@@ -13,7 +13,7 @@ class ControladorSistema():
         self.__controlador_paciente = ControladorPaciente(self)
         self.__controlador_profissional = ControladorProfissional(self)
         self.__controlador_clinica = ControladorClinica()
-        self.__controlador_atendimento = ControladorAntedimento(self)
+        self.__controlador_atendimento = ControladorAtendimento(self)
         self.__controlador_pagamento = ControladorPagamento(self)
         self.__controlador_relatorio = ControladorRelatorio(self)
         self.__controlador_tipo_atendimento = ControladorTipoAtendimento()
