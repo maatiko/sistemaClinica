@@ -180,13 +180,6 @@ class ControladorAtendimento:
         self.__dao_atendimentos.update(consulta.id_atendimento, consulta)
         return True
 
-    def verificar_existencia_consulta(self, id_atendimento):
-        self.buscar_consulta_por_id(id_atendimento)
-        return True
-
-    def buscar_consulta(self, id_atendimento):
-        return self.buscar_consulta_por_id(id_atendimento)
-
     def buscar_consulta_por_id(self, id_atendimento):
         try:
             id_validado = int(id_atendimento)

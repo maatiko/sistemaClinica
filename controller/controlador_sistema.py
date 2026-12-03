@@ -77,7 +77,7 @@ class ControladorSistema():
     def listar_tipos_atendimento(self):
         return self.__controlador_tipo_atendimento.listar_tipo_atendimento()
 
-    def buscar_consulta(self, id_atendimento):
+    def buscar_consulta_por_id(self, id_atendimento):
         return self.__controlador_atendimento.buscar_consulta_por_id(id_atendimento)
 
     def obter_todas_consultas(self):
