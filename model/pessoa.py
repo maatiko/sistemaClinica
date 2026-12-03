@@ -33,9 +33,7 @@ class Pessoa(ABC):
             raise ValueError("O CPF é obrigatório.")
 
         if not novo_cpf.isdigit() or len(novo_cpf) != 11:
-            raise ValueError(
-                "CPF inválido. Digite os 11 números do CPF."
-            )
+            raise ValueError("CPF inválido. Digite os 11 números do CPF.")
 
         self.__cpf = novo_cpf.strip()
 
@@ -45,20 +43,11 @@ class Pessoa(ABC):
 
     @telefone.setter
     def telefone(self, novo_telefone):
-        if (
-            not isinstance(novo_telefone, str)
-            or not novo_telefone.strip()
-        ):
+        if not isinstance(novo_telefone, str)or not novo_telefone.strip():
             raise ValueError("O telefone é obrigatório.")
 
-        if (
-            not novo_telefone.isdigit()
-            or len(novo_telefone) not in (10, 11)
-        ):
-            raise ValueError(
-                "Telefone inválido. Digite o DDD e o número, "
-                "apenas com números."
-            )
+        if not novo_telefone.isdigit()or len(novo_telefone) not in (10, 11):
+            raise ValueError("Telefone inválido. Digite o DDD e o número, ""apenas com números.")
 
         self.__telefone = novo_telefone.strip()
 

@@ -16,21 +16,13 @@ class ControladorAntedimento:
         self,
         nome_clinica,
         cpf_paciente,
-        cpf_profissional,
+        registro_profissional,
         tipo,
         data_str,
         horario_inicio_str,
         horario_fim_str,):
         clinica = self.__sistema.buscar_clinica(nome_clinica)
-        if (
-            not nome_clinica
-            or not cpf_paciente
-            or not cpf_profissional
-            or not tipo
-            or not data_str
-            or not horario_inicio_str
-            or not horario_fim_str
-        ):
+        if  not nome_clinica or not cpf_paciente or not registro_profissional or not tipo or not data_str or not horario_inicio_str or not horario_fim_str:
             raise ValueError("Todos os campos do agendamento são obrigatórios.")
         
         if not clinica:
@@ -40,11 +32,14 @@ class ControladorAntedimento:
         if not paciente:
             raise ValueError(f"Paciente com CPF '{cpf_paciente}' não encontrado.")
 
-        profissional = self.__sistema.buscar_profissional_cpf(cpf_profissional)
+        profissional = self.__sistema.buscar_profissional_registro(registro_profissional)
         if not profissional:
-            raise ValueError(f"Profissional (Registro: '{cpf_profissional}') não encontrado.")
+            raise ValueError(f"Profissional (Registro: '{registro_profissional}') não encontrado.")
 
         tipo_atendimento = self.__sistema.buscar_tipo_atendimento(tipo)
+        if tipo_atendimento is None:
+            raise ValueError(f"Tipo de atendimento '{tipo}' não cadastrado.")
+
         data_conv = self.__converter_data(data_str)
         horario_inicio = self.__converter_horario(horario_inicio_str)
         horario_fim = self.__converter_horario(horario_fim_str)
@@ -59,14 +54,10 @@ class ControladorAntedimento:
             profissional,
             tipo_atendimento,
             data_conv.strftime("%d/%m/%Y"),
-            horario_inicio.strftime("%H:%M"),
-            horario_fim.strftime("%H:%M"),
-            self.__proximo_id_atendimento,
-        )
+            horario_inicio.strftime("%H:%M"),horario_fim.strftime("%H:%M"),self.__pegar_maior_id_atendimento(),)
         self.__verificar_colisao(nova_consulta)
 
-        self.__dao_atendimentos.append(nova_consulta)
-        self.__proximo_id_atendimento += 1
+        self.__dao_atendimentos.add(nova_consulta)
         return nova_consulta.id_atendimento
     
     
@@ -76,8 +67,14 @@ class ControladorAntedimento:
         if not prof:
             raise ValueError("Profissional do procedimento não encontrado.")
             
-        proc = Procedimento(desc, custo, prof)
+        proc = Procedimento(
+            self.__pegar_maior_codigo_procedimento(consulta) + 1,
+            desc,
+            custo,
+            prof,
+        )
         consulta.adicionar_procedimento(proc)
+        self.__dao_atendimentos.update(consulta.id_atendimento, consulta)
         return True
     
     def excluir_procedimento_da_consulta(self, id_atendimento, descricao_procedimento):
@@ -93,6 +90,7 @@ class ControladorAntedimento:
             raise ValueError(f"Procedimento '{descricao_procedimento}' não encontrado nesta consulta.")
 
         consulta.remover_procedimento(procedimento_alvo)
+        self.__dao_atendimentos.update(consulta.id_atendimento, consulta)
         return True
 
     def alterar_procedimento_da_consulta(
@@ -122,13 +120,15 @@ class ControladorAntedimento:
 
         procedimento_alvo.descricao = nova_desc
         procedimento_alvo.custo = novo_custo
+        self.__dao_atendimentos.update(consulta.id_atendimento, consulta)
         return True
 
     def listar_procedimentos_da_consulta(self, id_atendimento):
-        pass
+        consulta = self.buscar_consulta_por_id(id_atendimento)
+        return list(consulta.procedimentos)
     
     def __verificar_colisao(self, nova_consulta, consulta_ignorada=None):
-        for consulta in self.__dao_atendimentos:
+        for consulta in self.__dao_atendimentos.get_all():
             if consulta is consulta_ignorada or consulta.data != nova_consulta.data:
                 continue
 
@@ -140,18 +140,18 @@ class ControladorAntedimento:
 
             if not ha_sobreposicao:
                 continue
-            if consulta.paciente == nova_consulta.paciente:
+            if consulta.paciente.cpf == nova_consulta.paciente.cpf:
                 raise ValueError("O paciente já possui um atendimento neste intervalo.")
-            if consulta.profissional == nova_consulta.profissional:
+            if consulta.profissional.registro == nova_consulta.profissional.registro:
                 raise ValueError("O profissional já possui um atendimento neste intervalo.")
     
     def excluir_consulta(self, id_atendimento):
         consulta = self.buscar_consulta_por_id(id_atendimento)
-        self.__dao_atendimentos.remove(consulta)
+        self.__dao_atendimentos.remove(consulta.id_atendimento)
         return True
 
     def listar_consultas(self):
-            return list(self.__dao_atendimentos)
+            return list(self.__dao_atendimentos.get_all())
 
     def alterar_dados_consulta(self,id_atendimento,nova_data,novo_horario_inicio,novo_horario_fim,):
         consulta = self.buscar_consulta_por_id(id_atendimento)
@@ -175,6 +175,7 @@ class ControladorAntedimento:
         consulta.data = nova_data_conv.strftime("%d/%m/%Y")
         consulta.horario = novo_hor_inicio.strftime("%H:%M")
         consulta.horario_fim = novo_hor_fim.strftime("%H:%M")
+        self.__dao_atendimentos.update(consulta.id_atendimento, consulta)
         return True
 
     def verificar_existencia_consulta(self, id_atendimento):
@@ -193,9 +194,9 @@ class ControladorAntedimento:
         if id_validado <= 0 or str(id_atendimento).strip() != str(id_validado):
             raise ValueError("O ID do atendimento deve ser um número inteiro positivo.")
 
-        for consulta in self.__dao_atendimentos:
-            if consulta.id_atendimento == id_validado:
-                return consulta
+        consulta = self.__dao_atendimentos.get(id_validado)
+        if consulta is not None:
+            return consulta
                 
         raise ValueError(f"Atendimento com ID {id_validado} não encontrado.")
     
@@ -246,9 +247,16 @@ class ControladorAntedimento:
                 f"{abertura.strftime('%H:%M')} às {fechamento.strftime('%H:%M')}."
             )
     
-    def __pegar_maior_cod(self):
-        cod = 0
+    def __pegar_maior_id_atendimento(self):
+        id_atendimento = 0
         for atendimento in self.__dao_atendimentos.get_all():
-            if atendimento.codigo > cod:
-                cod = atendimento.codigo
-        return cod + 1
+            if atendimento.id_atendimento > id_atendimento:
+                id_atendimento = atendimento.id_atendimento
+        return id_atendimento + 1
+
+    def __pegar_maior_codigo_procedimento(self, consulta):
+        codigo = 0
+        for procedimento in consulta.procedimentos:
+            if procedimento.codigo > codigo:
+                codigo = procedimento.codigo
+        return codigo

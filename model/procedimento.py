@@ -1,5 +1,5 @@
 class Procedimento:
-    def __init__(self,codigo, descricao,custo,profissional):
+    def __init__(self,codigo, descricao,custo:float,profissional):
         self.__codigo = codigo
         self.__descricao = descricao
         self.__custo = custo
@@ -29,7 +29,7 @@ class Procedimento:
 
     @custo.setter
     def custo(self, novo_custo):
-        if novo_custo is not None and novo_custo >1:
+        if novo_custo is not None and novo_custo > 0:
             self.__custo = novo_custo
 
     @property

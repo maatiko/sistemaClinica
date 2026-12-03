@@ -87,7 +87,7 @@ class Atendimento:
         else:
             raise ValueError("O procedimento informado não está associado a esta consulta.")
 
-def __str__(self):
+    def __str__(self):
         return (f"Atendimento #{self.id_atendimento} | "
                 f"dia {self.data} das {self.horario} às {self.horario_fim} | "
                 f"Paciente: {self.paciente.nome} | "
