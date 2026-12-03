@@ -1,9 +1,12 @@
+from math import isfinite
+
+
 class Procedimento:
     def __init__(self,codigo, descricao,custo:float,profissional):
-        self.__codigo = codigo
-        self.__descricao = descricao
-        self.__custo = custo
-        self.__profissional = profissional
+        self.codigo = codigo
+        self.descricao = descricao
+        self.custo = custo
+        self.profissional = profissional
    
     @property
     def codigo(self):
@@ -11,8 +14,10 @@ class Procedimento:
     
     @codigo.setter
     def codigo(self, novo_codigo):
-        if novo_codigo is not None and (novo_codigo) > 0:
+        if isinstance(novo_codigo, int) and not isinstance(novo_codigo, bool) and novo_codigo > 0:
             self.__codigo = novo_codigo
+        else:
+            raise ValueError("O código do procedimento deve ser um inteiro positivo.")
 
     @property
     def descricao(self):
@@ -20,8 +25,10 @@ class Procedimento:
 
     @descricao.setter
     def descricao(self, nova_descricao):
-        if nova_descricao is not None and len(nova_descricao) >1:
+        if isinstance(nova_descricao, str) and nova_descricao.strip():
             self.__descricao = nova_descricao
+        else:
+            raise ValueError("A descrição do procedimento é obrigatória.")
 
     @property
     def custo(self):
@@ -29,8 +36,15 @@ class Procedimento:
 
     @custo.setter
     def custo(self, novo_custo):
-        if novo_custo is not None and novo_custo > 0:
-            self.__custo = novo_custo
+        if (
+            isinstance(novo_custo, (int, float))
+            and not isinstance(novo_custo, bool)
+            and isfinite(novo_custo)
+            and novo_custo > 0
+        ):
+            self.__custo = float(novo_custo)
+        else:
+            raise ValueError("O custo do procedimento deve ser numérico e maior que zero.")
 
     @property
     def profissional(self):
@@ -43,4 +57,4 @@ class Procedimento:
         self.__profissional = novo_profissional
 
     def __str__(self):
-        return f"Procedimento: {self.__descricao} | Custo: R$ {self.__custo:.2f} | Profissional: {self.__profissional.nome}"       
+        return f"Procedimento: {self.__descricao} | Custo: R$ {self.__custo:.2f} | Profissional: {self.__profissional.nome}"

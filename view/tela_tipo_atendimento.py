@@ -36,14 +36,14 @@ class TelaTipoAtendimento(TelaBase):
 
     def __alterar(self, indice):
         tipo = self._selecionado(indice, self.__controlador.listar_tipo_atendimento())
-        nome_atual = tipo.nome
+        codigo = tipo.codigo
         iniciais = {'nome': tipo.nome, 'descricao': tipo.descricao, 'valor': f"{tipo.valor:.2f}"}
         self._formulario(
             'Alteração de tipo de atendimento', CAMPOS, iniciais,
             lambda d: self.__controlador.alterar_tipo_atendimento(
-                nome_atual, d['nome'], d['descricao'], self._converter_valor(d['valor'])))
+                codigo, d['nome'], d['descricao'], self._converter_valor(d['valor'])))
 
     def __remover(self, indice):
         tipo = self._selecionado(indice, self.__controlador.listar_tipo_atendimento())
         if self.confirmar('Remover tipo', f"Remover o tipo '{tipo.nome}'?"):
-            self.__controlador.remover_tipo_atendimento(tipo.nome)
+            self.__controlador.remover_tipo_atendimento(tipo.codigo)

@@ -111,14 +111,20 @@ class ControladorAtendimento:
         if not procedimento_alvo:
             raise ValueError(f"Procedimento '{desc_atual}' não encontrado nesta consulta.")
 
+        novo_profissional = procedimento_alvo.profissional
         if novo_registro_prof != procedimento_alvo.profissional.registro:
             novo_profissional = self.__sistema.buscar_profissional_registro(novo_registro_prof)
             if not novo_profissional:
                 raise ValueError("Novo profissional informado não encontrado no sistema.")
-            procedimento_alvo.profissional = novo_profissional
 
-        procedimento_alvo.descricao = nova_desc
-        procedimento_alvo.custo = novo_custo
+        procedimento_novo = Procedimento(
+            procedimento_alvo.codigo,
+            nova_desc,
+            novo_custo,
+            novo_profissional,
+        )
+        indice = consulta.procedimentos.index(procedimento_alvo)
+        consulta.procedimentos[indice] = procedimento_novo
         self.__dao_atendimentos.update(consulta.id_atendimento, consulta)
         return True
 

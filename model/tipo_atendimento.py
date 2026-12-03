@@ -1,9 +1,9 @@
 class TipoAtendimento:
     def __init__(self,codigo:int, nome:str,descricao:str,valor:float):
-        self.__codigo = codigo
-        self.__nome = nome
-        self.__descricao = descricao
-        self.__valor = valor
+        self.codigo = codigo
+        self.nome = nome
+        self.descricao = descricao
+        self.valor = valor
     
     @property
     def codigo(self):
