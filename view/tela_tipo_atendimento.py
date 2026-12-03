@@ -16,8 +16,8 @@ class TelaTipoAtendimento(TelaBase):
     def menu_tipo_atendimento(self):
         self._executar_menu(
             'Tipos de Atendimento',
-            ['Nome', 'Descrição', 'Valor'],
-            [24, 40, 12],
+            ['Código', 'Nome', 'Descrição', 'Valor'],
+            [8, 24, 40, 12],
             self.__linhas,
             [('Cadastrar', self.__cadastrar),
              ('Alterar', self.__alterar),
@@ -25,7 +25,7 @@ class TelaTipoAtendimento(TelaBase):
         )
 
     def __linhas(self):
-        return [[t.nome, t.descricao, f"R$ {t.valor:.2f}"]
+        return [[str(t.codigo), t.nome, t.descricao, f"R$ {t.valor:.2f}"]
                 for t in self.__controlador.listar_tipo_atendimento()]
 
     def __cadastrar(self, indice):
