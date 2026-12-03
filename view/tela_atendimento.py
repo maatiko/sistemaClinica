@@ -43,12 +43,27 @@ class TelaAtendimento(TelaBase):
                 for c in self.__controlador.listar_consultas()]
 
     def __agendar(self, indice):
+        tipos = self.__controlador.listar_tipos_atendimento()
+        if not tipos:
+            self.show_message('Agendamento', 'Cadastre um tipo de atendimento antes de agendar uma consulta.')
+            return
+
+        opcoes_tipo = {tipo.nome: tipo.codigo for tipo in tipos}
+        campos = (
+            CAMPOS_AGENDAR[:3]
+            + [('Tipo de consulta', 'tipo', list(opcoes_tipo))]
+            + CAMPOS_AGENDAR[4:]
+        )
+
         def acao(d):
+            if d['tipo'] not in opcoes_tipo:
+                raise ValueError('Selecione um tipo de atendimento válido.')
+            codigo_tipo = opcoes_tipo[d['tipo']]
             id_atendimento = self.__controlador.agendar_consulta(
-                d['clinica'], d['cpf'], d['registro'], d['tipo'],
+                d['clinica'], d['cpf'], d['registro'], codigo_tipo,
                 d['data'], d['inicio'], d['fim'])
             self.show_message('Agendamento', f'Atendimento agendado com sucesso. ID: {id_atendimento}')
-        self._formulario('Agendar consulta', CAMPOS_AGENDAR, None, acao)
+        self._formulario('Agendar consulta', campos, None, acao)
 
     def __alterar(self, indice):
         consulta = self._selecionado(indice, self.__controlador.listar_consultas())

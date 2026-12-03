@@ -26,6 +26,11 @@ class ControladorTipoAtendimento:
             return None
         else:
             return None
+
+    def buscar_tipo_atendimento_por_codigo(self, codigo):
+        if not isinstance(codigo, int) or codigo <= 0:
+            return None
+        return self.__dao_tipos_atendimento.get(codigo)
                   
     def remover_tipo_atendimento(self, nome):
         

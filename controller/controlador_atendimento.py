@@ -17,12 +17,12 @@ class ControladorAntedimento:
         nome_clinica,
         cpf_paciente,
         registro_profissional,
-        tipo,
+        codigo_tipo_atendimento,
         data_str,
         horario_inicio_str,
         horario_fim_str,):
         clinica = self.__sistema.buscar_clinica(nome_clinica)
-        if  not nome_clinica or not cpf_paciente or not registro_profissional or not tipo or not data_str or not horario_inicio_str or not horario_fim_str:
+        if not nome_clinica or not cpf_paciente or not registro_profissional or codigo_tipo_atendimento is None or not data_str or not horario_inicio_str or not horario_fim_str:
             raise ValueError("Todos os campos do agendamento são obrigatórios.")
         
         if not clinica:
@@ -36,9 +36,9 @@ class ControladorAntedimento:
         if not profissional:
             raise ValueError(f"Profissional (Registro: '{registro_profissional}') não encontrado.")
 
-        tipo_atendimento = self.__sistema.buscar_tipo_atendimento(tipo)
+        tipo_atendimento = self.__sistema.buscar_tipo_atendimento_por_codigo(codigo_tipo_atendimento)
         if tipo_atendimento is None:
-            raise ValueError(f"Tipo de atendimento '{tipo}' não cadastrado.")
+            raise ValueError(f"Tipo de atendimento com código '{codigo_tipo_atendimento}' não cadastrado.")
 
         data_conv = self.__converter_data(data_str)
         horario_inicio = self.__converter_horario(horario_inicio_str)
@@ -151,6 +151,9 @@ class ControladorAntedimento:
 
     def listar_consultas(self):
             return list(self.__dao_atendimentos.get_all())
+
+    def listar_tipos_atendimento(self):
+        return self.__sistema.listar_tipos_atendimento()
 
     def alterar_dados_consulta(self,id_atendimento,nova_data,novo_horario_inicio,novo_horario_fim,):
         consulta = self.buscar_consulta_por_id(id_atendimento)

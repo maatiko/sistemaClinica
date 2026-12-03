@@ -42,3 +42,9 @@ view/__pycache__/tela_base.cpython-315.pyc
 view/__pycache__/tela_base.cpython-315.pyc
 data/atendimentos.pkl
 data/tipo_antendimentos.pkl
+data/atendimentos.pkl
+data/tipo_antendimentos.pkl
+data/profissionais.pkl
+data/pagamentos.pkl
+data/pacientes.pkl
+data/clinicas.pkl
