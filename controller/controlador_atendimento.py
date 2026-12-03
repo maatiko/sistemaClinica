@@ -48,7 +48,6 @@ class ControladorAntedimento:
         self.__verificar_expediente(clinica, horario_inicio, horario_fim)
 
         nova_consulta = Atendimento(
-            
             clinica,
             paciente,
             profissional,
@@ -208,6 +207,11 @@ class ControladorAntedimento:
                 raise ValueError("Data inválida. Use o formato DD/MM/AAAA.")
         elif isinstance(data_consulta, datetime):
             data_consulta = data_consulta.date()
+        elif not isinstance(data_consulta, date):
+            raise ValueError("Data inválida. Use o formato DD/MM/AAAA.")
+
+        if data_consulta < date.today():
+            raise ValueError("A data do atendimento não pode ser anterior a hoje.")
 
         return data_consulta
 

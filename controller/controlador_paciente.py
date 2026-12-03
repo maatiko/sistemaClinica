@@ -69,7 +69,7 @@ class ControladorPaciente:
     def buscar_paciente_cpf(self, cpf):
         paciente = self.__dao_paciente.get(cpf)
         if paciente is None:
-            raise ValueError
+            raise ValueError("Não existe paciente cadastrado com o CPF informado.")
         return paciente
     
 

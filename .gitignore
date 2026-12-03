@@ -40,3 +40,5 @@ dao/__pycache__/dao_pagamento.cpython-315.pyc
 dao/__pycache__/dao_atendimento.cpython-315.pyc
 view/__pycache__/tela_base.cpython-315.pyc
 view/__pycache__/tela_base.cpython-315.pyc
+data/atendimentos.pkl
+data/tipo_antendimentos.pkl
