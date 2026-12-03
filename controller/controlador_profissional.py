@@ -32,6 +32,12 @@ class ControladorProfissional:
     def mostrar_profissionais(self):
         return list(self.__dao_profissionais.get_all())
 
+    def buscar_profissional_registro(self, registro):
+        for profissional in self.__dao_profissionais.get_all():
+            if profissional.registro == registro:
+                return profissional
+        return None
+
     def alterar_dados_profissional(
         self,
         cpf_atual,
@@ -70,12 +76,6 @@ class ControladorProfissional:
     def __cpf_em_uso(self, cpf, pessoa_atual=None):
         return self.__sistema.cpf_pessoa_em_uso(cpf,pessoa_atual)
 
-    def buscar_profissional_cpf(self, cpf):
-        profissional = self.__dao_profissionais.get(cpf)
-        if profissional is None:
-            return None
-        return profissional
-    
     def __registro_em_uso(self, registro, profissional_atual=None):
         return any(profissional.registro == registro
             and profissional is not profissional_atual
