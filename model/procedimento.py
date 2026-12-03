@@ -3,10 +3,10 @@ from math import isfinite
 
 class Procedimento:
     def __init__(self,codigo, descricao,custo:float,profissional):
-        self.codigo = codigo
-        self.descricao = descricao
-        self.custo = custo
-        self.profissional = profissional
+        self.__codigo = codigo
+        self.__descricao = descricao
+        self.__custo = custo
+        self.__profissional = profissional
    
     @property
     def codigo(self):
