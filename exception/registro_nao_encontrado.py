@@ -1,7 +1,7 @@
-from exception.clinica_exception import ClinicaException
+from exception.sistema_exception import SistemaException
 
 
-class RegistroNaoEncontradoException(ClinicaException):
+class RegistroNaoEncontradoException(SistemaException):
 
     def __init__(self, registro=None):
         self.registro = registro

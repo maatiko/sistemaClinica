@@ -1,7 +1,7 @@
-from exception.clinica_exception import ClinicaException
+from exception.sistema_exception import SistemaException
 
 
-class CpfNaoEncontradoException(ClinicaException):
+class CpfNaoEncontradoException(SistemaException):
 
     def __init__(self, cpf=None):
         self.cpf = cpf
