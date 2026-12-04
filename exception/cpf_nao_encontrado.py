@@ -4,7 +4,7 @@ from exception.sistema_exception import SistemaException
 class CpfNaoEncontradoException(SistemaException):
 
     def __init__(self, cpf=None):
-        self.cpf = cpf
+        self.__cpf = cpf
         if cpf is None:
             mensagem = "CPF não encontrado."
         else:

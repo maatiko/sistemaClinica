@@ -4,7 +4,7 @@ from exception.sistema_exception import SistemaException
 class RegistroNaoEncontradoException(SistemaException):
 
     def __init__(self, registro=None):
-        self.registro = registro
+        self.__registro = registro
         if registro is None:
             mensagem = "Registro não encontrado."
         else:
