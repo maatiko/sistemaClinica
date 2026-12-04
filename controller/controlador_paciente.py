@@ -1,3 +1,4 @@
+from exception.cpf_nao_encontrado import CpfNaoEncontradoException
 from model.paciente import Paciente
 from view.tela_paciente import TelaPaciente
 from dao.dao_paciente import PacienteDAO
@@ -28,7 +29,7 @@ class ControladorPaciente:
             raise ValueError("CPF do paciente não informado.")
         paciente = self.__dao_paciente.get(cpf)
         if paciente is None:
-            raise ValueError("O paciente não existe.")
+            raise CpfNaoEncontradoException(cpf)
         self.__dao_paciente.remove(cpf)
         return True
 
@@ -51,7 +52,7 @@ class ControladorPaciente:
         
         paciente_atual = self.__dao_paciente.get(cpf_atual)
         if paciente_atual is None:
-            raise ValueError("Não existe esse paciente")
+            raise CpfNaoEncontradoException(cpf_atual)
         if self.__cpf_em_uso(novo_cpf,paciente_atual):
             raise ValueError("CPF já em uso")
         paciente_novo = Paciente(novo_nome,novo_cpf,novo_telefone,nova_data_nascimento)
@@ -69,7 +70,7 @@ class ControladorPaciente:
     def buscar_paciente_cpf(self, cpf):
         paciente = self.__dao_paciente.get(cpf)
         if paciente is None:
-            raise ValueError("Não existe paciente cadastrado com o CPF informado.")
+            raise CpfNaoEncontradoException(cpf)
         return paciente
     
 

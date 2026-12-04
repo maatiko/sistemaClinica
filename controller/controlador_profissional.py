@@ -1,3 +1,4 @@
+from exception.cpf_nao_encontrado import CpfNaoEncontradoException
 from model.profissional import Profissional
 from view.tela_profissional import TelaProfissional
 from dao.dao_profissional import ProfissionalDAO
@@ -25,7 +26,7 @@ class ControladorProfissional:
 
         profissional = self.__dao_profissionais.get(cpf)
         if profissional is None:
-            raise ValueError("O profissional não existe.")
+            raise CpfNaoEncontradoException(cpf)
         self.__dao_profissionais.remove(cpf)
         return True
     
@@ -52,7 +53,7 @@ class ControladorProfissional:
         
         profissional_atual = self.__dao_profissionais.get(cpf_atual)
         if profissional_atual is None:
-            raise ValueError("Profissional não encontrado.")
+            raise CpfNaoEncontradoException(cpf_atual)
         
         if nova_especialidade is None or novo_registro is None:
             raise ValueError("Especialidade e registro são obrigatórios.")

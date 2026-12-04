@@ -1,3 +1,5 @@
+from exception.cpf_nao_encontrado import CpfNaoEncontradoException
+from exception.registro_nao_encontrado import RegistroNaoEncontradoException
 from datetime import date, datetime
 from model.atendimento import Atendimento
 from model.procedimento import Procedimento
@@ -30,11 +32,11 @@ class ControladorAtendimento:
 
         paciente = self.__sistema.buscar_paciente_cpf(cpf_paciente)
         if not paciente:
-            raise ValueError(f"Paciente com CPF '{cpf_paciente}' não encontrado.")
+            raise CpfNaoEncontradoException(cpf_paciente)
 
         profissional = self.__sistema.buscar_profissional_registro(registro_profissional)
         if not profissional:
-            raise ValueError(f"Profissional (Registro: '{registro_profissional}') não encontrado.")
+            raise RegistroNaoEncontradoException(registro_profissional)
 
         tipo_atendimento = self.__sistema.buscar_tipo_atendimento_por_codigo(codigo_tipo_atendimento)
         if tipo_atendimento is None:
@@ -64,7 +66,7 @@ class ControladorAtendimento:
         consulta = self.buscar_consulta_por_id(id_atendimento)
         prof = self.__sistema.buscar_profissional_registro(registro_prof)
         if not prof:
-            raise ValueError("Profissional do procedimento não encontrado.")
+            raise RegistroNaoEncontradoException(registro_prof)
             
         proc = Procedimento(
             self.__pegar_maior_codigo_procedimento(consulta) + 1,
@@ -115,7 +117,7 @@ class ControladorAtendimento:
         if novo_registro_prof != procedimento_alvo.profissional.registro:
             novo_profissional = self.__sistema.buscar_profissional_registro(novo_registro_prof)
             if not novo_profissional:
-                raise ValueError("Novo profissional informado não encontrado no sistema.")
+                raise RegistroNaoEncontradoException(novo_registro_prof)
 
         procedimento_novo = Procedimento(
             procedimento_alvo.codigo,
