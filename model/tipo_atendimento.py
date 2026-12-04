@@ -1,14 +1,28 @@
+from math import isfinite
+
+
 class TipoAtendimento:
-    def __init__(self,codigo:int, nome:str,descricao:str,valor:float):
-        self.codigo = codigo
-        self.nome = nome
-        self.descricao = descricao
-        self.valor = valor
-    
+    def __init__(self, codigo: int, nome: str, descricao: str, valor: float):
+        self.__codigo = codigo
+        self.__nome = nome
+        self.__descricao = descricao
+        self.__valor = self.__validar_valor(valor)
+
+    @staticmethod
+    def __validar_valor(valor):
+        if (
+            isinstance(valor, (int, float))
+            and not isinstance(valor, bool)
+            and isfinite(valor)
+            and valor >= 0
+        ):
+            return float(valor)
+        raise ValueError("O valor do tipo de atendimento deve ser finito e não negativo.")
+
     @property
     def codigo(self):
-            return self.__codigo
-    
+        return self.__codigo
+
     @codigo.setter
     def codigo(self, novo_codigo):
         if isinstance(novo_codigo, int) and novo_codigo > 0:
@@ -29,8 +43,8 @@ class TipoAtendimento:
 
     @property
     def descricao(self):
-            return self.__descricao
-    
+        return self.__descricao
+
     @descricao.setter
     def descricao(self, nova_descricao):
         if isinstance(nova_descricao, str) and nova_descricao.strip():
@@ -41,13 +55,10 @@ class TipoAtendimento:
     @property
     def valor(self):
         return self.__valor
-    
+
     @valor.setter
     def valor(self, novo_valor):
-        if isinstance(novo_valor, (int, float)) and novo_valor >= 0:
-            self.__valor = float(novo_valor)
-        else:
-            raise ValueError("O valor do Tipo de Atendimento deve ser numérico e não negativo.")
+        self.__valor = self.__validar_valor(novo_valor)
 
     def __str__(self):
         return f"{self.__nome} | {self.__descricao} | R$ {self.__valor:.2f}"
