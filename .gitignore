@@ -48,3 +48,9 @@ data/profissionais.pkl
 data/pagamentos.pkl
 data/pacientes.pkl
 data/clinicas.pkl
+view/__pycache__/tela_procedimento.cpython-315.pyc
+exception/__pycache__/__init__.cpython-315.pyc
+exception/__pycache__/cpf_nao_encontrado.cpython-315.pyc
+exception/__pycache__/registro_nao_encontrado.cpython-315.pyc
+exception/__pycache__/sistema_exception.cpython-315.pyc
+view/__pycache__/tela_base.cpython-315.pyc
